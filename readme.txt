@@ -24,7 +24,7 @@ Bootstrap Basic is based on the _s (Underscores) starter theme by Automattic Inc
 Bootstrap v.3 basic theme for developers to build their new theme very fast and easy. 
 To follow what was changed, please look for commits ( https://github.com/Rundiz-WP/bootstrap-basic ) of this theme at Github or changelog.md file that come with the theme.
 
-Tested up to PHP 8.5.
+Tested up to PHP 8.6.
 
 == More feature ==
 
