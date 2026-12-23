@@ -3,10 +3,14 @@
  * Bootstrap Basic class.
  * 
  * @package bootstrap-basic
+ * @since 1.3.10 Added namespace `BootstrapBasic` for auto loader to work.
  */
 
 
-if (!class_exists('BootstrapBasic')) {
+namespace BootstrapBasic;
+
+
+if (!class_exists('BootstrapBasic\\BootstrapBasic', false)) {
     /**
      * Bootstrap Basic theme main class.
      */

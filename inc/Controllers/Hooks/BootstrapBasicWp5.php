@@ -3,10 +3,14 @@
  * Make Bootstrap Basic support WordPress 5 (Gutenberg).
  * 
  * @package bootstrap-basic
+ * @since 1.3.10 Moved from inc/BootstrapBasicWp5.php
  */
 
 
-if (!class_exists('BootstrapBasicWp5')) {
+namespace BootstrapBasic\Controllers\Hooks;
+
+
+if (!class_exists('\\BootstrapBasic\\Controllers\\Hooks\\BootstrapBasicWp5', false)) {
     /**
      * Bootstrap Basic WP5 class.
      */
@@ -29,6 +33,8 @@ if (!class_exists('BootstrapBasicWp5')) {
 
         /**
          * Add Bootstrap styles into classic editor.
+         *
+         * @return void
          */
         public function addEditorStyles()
         {
@@ -40,11 +46,13 @@ if (!class_exists('BootstrapBasicWp5')) {
 
         /**
          * Add Bootstrap styles into Gutenberg editor.
+         *
+         * @return void
          */
         public function enqueueBlockEditorAssets()
         {
             if (!wp_script_is('bootstrap-style', 'registered')) {
-                $BootstrapBasic = new BootstrapBasic();
+                $BootstrapBasic = new \BootstrapBasic();
                 $BootstrapBasic->registerBootstrapAssets();
             }
 

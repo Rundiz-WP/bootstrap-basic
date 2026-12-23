@@ -20,20 +20,15 @@ if (!isset($content_width)) {
 require_once get_template_directory() . '/inc/Autoloader.php';
 $BootstrapBasicAutoloader = new \BootstrapBasic\Autoloader();
 $BootstrapBasicAutoloader->addNamespace('BootstrapBasic', get_template_directory() . '/inc');
+$BootstrapBasicAutoloader->addClassAlias('BootstrapBasicMyWalkerNavMenu', 'BootstrapBasic\\Libraries\\BootstrapBasicMyWalkerNavMenu');
 $BootstrapBasicAutoloader->register();
 unset($BootstrapBasicAutoloader);
 
 
 /**
- * The Bootstrap Basic main class.
- */
-require_once get_template_directory() . '/inc/BootstrapBasic.php';
-
-
-/**
  * Register commonly use scripts and styles.
  */
-$BootstrapBasic = new \BootstrapBasic();
+$BootstrapBasic = new \BootstrapBasic\BootstrapBasic();
 unset($BootstrapBasic);
 
 
@@ -232,12 +227,11 @@ add_action('wp_enqueue_scripts', 'bootstrapBasicEnqueueScripts');
  * Admin page displaying help.
  */
 if (is_admin()) {
-    require get_template_directory() . '/inc/BootstrapBasicAdminHelp.php';
-    $bootstrap_basic_adminhelp = new BootstrapBasicAdminHelp();
+    $bootstrap_basic_adminhelp = new \BootstrapBasic\Controllers\Admin\Appearance\BootstrapBasicAdminHelp();
     add_action('admin_menu', [$bootstrap_basic_adminhelp, 'themeHelpMenu']);
     unset($bootstrap_basic_adminhelp);
 
-    $BootstrapBasicModernBootstrapAlert = new \BootstrapBasic\Admin\Appearance\Theme\ModernBootstrapAlert();
+    $BootstrapBasicModernBootstrapAlert = new \BootstrapBasic\Controllers\Admin\Appearance\Theme\ModernBootstrapAlert();
     $BootstrapBasicModernBootstrapAlert->registerHooks();
     unset($BootstrapBasicModernBootstrapAlert);
 }
@@ -246,8 +240,7 @@ if (is_admin()) {
 /**
  * Make WordPress 5 (Gutenberg) editor support Bootstrap CSS.
  */
-require_once get_template_directory() . '/inc/BootstrapBasicWp5.php';
-$bootstrap_basic_BbWp5 = new BootstrapBasicWp5();
+$bootstrap_basic_BbWp5 = new \BootstrapBasic\Controllers\Hooks\BootstrapBasicWp5();
 unset($bootstrap_basic_BbWp5);
 
 
@@ -264,12 +257,6 @@ require get_template_directory() . '/inc/extras.php';
 
 
 /**
- * Custom dropdown menu and navbar in walker class
- */
-require get_template_directory() . '/inc/BootstrapBasicMyWalkerNavMenu.php';
-
-
-/**
  * Template functions
  */
 require get_template_directory() . '/inc/template-functions.php';
@@ -280,8 +267,7 @@ require get_template_directory() . '/inc/template-functions.php';
  * Theme widget & widget hooks
  * --------------------------------------------------------------
  */
-require get_template_directory() . '/inc/widgets/BootstrapBasicAutoRegisterWidgets.php';
-$BootstrapBasicAutoRegisterWidgets = new BootstrapBasicAutoRegisterWidgets();
+$BootstrapBasicAutoRegisterWidgets = new \BootstrapBasic\Widgets\BootstrapBasicAutoRegisterWidgets();
 $BootstrapBasicAutoRegisterWidgets->registerAll();
 unset($BootstrapBasicAutoRegisterWidgets);
 require get_template_directory() . '/inc/template-widgets-hook.php';

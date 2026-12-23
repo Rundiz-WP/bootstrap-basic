@@ -4,11 +4,15 @@
  * 
  * @package bootstrap-basic
  * @since 1.2.0
+ * @since 1.3.10 Added namespace, moved from **widgets** to **Widgets** (first capital W) folder.
  * @license http://opensource.org/licenses/MIT MIT
  */
 
 
-if (!class_exists('BootstrapBasicAutoRegisterWidgets')) {
+namespace BootstrapBasic\Widgets;
+
+
+if (!class_exists('\\BootstrapBasic\\Widgets\\BootstrapBasicAutoRegisterWidgets', false)) {
     /**
      * Auto register widgets class.
      */
@@ -29,7 +33,6 @@ if (!class_exists('BootstrapBasicAutoRegisterWidgets')) {
                     $file_name_only = $fileinfo->getBasename('.php');
                     $namespace = __NAMESPACE__;
                     $class_name = $namespace . (!empty($namespace) ? '\\' : '') . $file_name_only;
-                    require_once $fileinfo->getRealPath();// needs require to use `class_exists()`.
 
                     if (__CLASS__ !== $class_name && class_exists($class_name)) {
                         add_action('widgets_init', function () use ($class_name) {

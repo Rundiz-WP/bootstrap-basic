@@ -8,6 +8,7 @@
 
 namespace BootstrapBasic;
 
+
 /**
  * PSR-4 compliant autoloader.
  *
@@ -19,12 +20,37 @@ class Autoloader
 
 
     /**
+     * An associative array mapping lowercase alias class names to their canonical alias and target FQCN.
+     *
+     * @var array
+     */
+    private $classAliases = [];
+
+    /**
      * An associative array where the key is a namespace prefix and the value
      * is an array of base directories for classes in that namespace.
      *
      * @var array
      */
     private $prefixes = [];
+
+
+    /**
+     * Adds a class alias mapping for backward compatibility.
+     *
+     * @param string $alias The legacy/alias class name.
+     * @param string $original The real fully-qualified class name.
+     * @return void
+     */
+    public function addClassAlias($alias, $original)
+    {
+        $alias = ltrim($alias, '\\');
+        $original = ltrim($original, '\\');
+        $this->classAliases[strtolower($alias)] = [
+            'alias' => $alias,
+            'original' => $original,
+        ];
+    }// addClassAlias
 
 
     /**
@@ -67,6 +93,17 @@ class Autoloader
     {
         // remove any leading namespace separator.
         $class = ltrim($class, '\\');
+
+        // check class alias map first.
+        $aliasKey = strtolower($class);
+        if (isset($this->classAliases[$aliasKey])) {
+            $alias = $this->classAliases[$aliasKey]['alias'];
+            $original = $this->classAliases[$aliasKey]['original'];
+            if (!class_exists($alias, false) && class_exists($original)) {
+                class_alias($original, $alias);
+                return $original;
+            }
+        }
 
         // the current namespace prefix.
         $prefix = $class;

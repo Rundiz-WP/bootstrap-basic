@@ -3,14 +3,18 @@
  * Theme widgets
  * 
  * @package bootstrap-basic
+ * @since 1.3.10 Added namespace, moved from **widgets** to **Widgets** (first capital W) folder.
  */
 
 
-if (!class_exists('BootstrapBasicLegacySearchWidget')) {
+namespace BootstrapBasic\Widgets;
+
+
+if (!class_exists('\\BootstrapBasic\\Widgets\\BootstrapBasicLegacySearchWidget', false)) {
     /**
      * Legacy search widget class.
      */
-    class BootstrapBasicLegacySearchWidget extends WP_Widget
+    class BootstrapBasicLegacySearchWidget extends \WP_Widget
     {
 
 

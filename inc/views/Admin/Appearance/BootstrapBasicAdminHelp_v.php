@@ -3,6 +3,7 @@
  * Bootstrap Basic admin help page.
  * 
  * @package bootstrap-basic
+ * @since 1.3.10 Moved from inc/views/BootstrapBasicAdminHelp_v.php
  */
 ?>
 <div class="wrap">
