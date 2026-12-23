@@ -1,5 +1,5 @@
 /*!
- * Bootstrap v3.4.3 (https://getbootstrap.com/)
+ * Bootstrap v3.4.4 (https://getbootstrap.com/)
  * Copyright 2011-2026 Twitter, Inc.
  * Licensed under the MIT license
  */
@@ -17,7 +17,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: transition.js v3.4.3
+ * Bootstrap: transition.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#transitions
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -62,7 +62,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: alert.js v3.4.3
+ * Bootstrap: alert.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#alerts
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -81,7 +81,7 @@ if (typeof jQuery === 'undefined') {
     $(el).on('click', dismiss, this.close)
   }
 
-  Alert.VERSION = '3.4.3'
+  Alert.VERSION = '3.4.4'
 
   Alert.TRANSITION_DURATION = 150
 
@@ -157,7 +157,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: button.js v3.4.3
+ * Bootstrap: button.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#buttons
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -168,6 +168,170 @@ if (typeof jQuery === 'undefined') {
 +function ($) {
   'use strict';
 
+  var uriAttrs = [
+    'background',
+    'cite',
+    'href',
+    'itemtype',
+    'longdesc',
+    'poster',
+    'src',
+    'xlink:href'
+  ]
+
+  var ARIA_ATTRIBUTE_PATTERN = /^aria-[\w-]*$/i
+
+  var DefaultWhitelist = {
+    '*': ['class', 'dir', 'id', 'lang', 'role', ARIA_ATTRIBUTE_PATTERN],
+    a: ['target', 'href', 'title', 'rel'],
+    area: [],
+    b: [],
+    br: [],
+    col: [],
+    code: [],
+    div: [],
+    em: [],
+    hr: [],
+    h1: [],
+    h2: [],
+    h3: [],
+    h4: [],
+    h5: [],
+    h6: [],
+    i: [],
+    img: ['src', 'alt', 'title', 'width', 'height'],
+    li: [],
+    ol: [],
+    p: [],
+    pre: [],
+    s: [],
+    small: [],
+    span: [],
+    sub: [],
+    sup: [],
+    strong: [],
+    u: [],
+    ul: []
+  }
+
+  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/i
+  var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+/]+=*$/i
+
+  var NativeDOMParser = window.DOMParser
+  var nodeNameDescriptor = Object.getOwnPropertyDescriptor && window.Node && Object.getOwnPropertyDescriptor(window.Node.prototype, 'nodeName')
+  var parentNodeDescriptor = Object.getOwnPropertyDescriptor && window.Node && Object.getOwnPropertyDescriptor(window.Node.prototype, 'parentNode')
+  var attributesDescriptor = Object.getOwnPropertyDescriptor && window.Element && Object.getOwnPropertyDescriptor(window.Element.prototype, 'attributes')
+  var attrNameDescriptor = Object.getOwnPropertyDescriptor && window.Attr && Object.getOwnPropertyDescriptor(window.Attr.prototype, 'name')
+  var attrValueDescriptor = Object.getOwnPropertyDescriptor && window.Attr && Object.getOwnPropertyDescriptor(window.Attr.prototype, 'value')
+  var nativeRemoveChild = window.Node && window.Node.prototype.removeChild
+  var nativeRemoveAttribute = window.Element && window.Element.prototype.removeAttribute
+
+  function getNodeName(el) {
+    var name = nodeNameDescriptor && nodeNameDescriptor.get ? nodeNameDescriptor.get.call(el) : el.nodeName
+    return String(name).toLowerCase()
+  }
+
+  function getParentNode(el) {
+    return parentNodeDescriptor && parentNodeDescriptor.get ? parentNodeDescriptor.get.call(el) : el.parentNode
+  }
+
+  function getAttributes(el) {
+    return attributesDescriptor && attributesDescriptor.get ? attributesDescriptor.get.call(el) : el.attributes
+  }
+
+  function getAttrName(attr) {
+    var name = attrNameDescriptor && attrNameDescriptor.get ? attrNameDescriptor.get.call(attr) : attr.nodeName
+    return String(name).toLowerCase()
+  }
+
+  function getAttrValue(attr) {
+    var value = attrValueDescriptor && attrValueDescriptor.get ? attrValueDescriptor.get.call(attr) : attr.nodeValue
+    return value == null ? '' : String(value)
+  }
+
+  function allowedAttribute(attr, allowedAttributeList) {
+    var attrName = getAttrName(attr)
+
+    if ($.inArray(attrName, allowedAttributeList) !== -1) {
+      if ($.inArray(attrName, uriAttrs) !== -1) {
+        var attrValue = getAttrValue(attr)
+        return Boolean(attrValue.match(SAFE_URL_PATTERN) || attrValue.match(DATA_URL_PATTERN))
+      }
+
+      return true
+    }
+
+    var regExp = $(allowedAttributeList).filter(function (index, value) {
+      return value instanceof RegExp
+    })
+
+    for (var i = 0, l = regExp.length; i < l; i++) {
+      if (attrName.match(regExp[i])) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  function sanitizeHtml(unsafeHtml) {
+    if (unsafeHtml == null) {
+      return ''
+    }
+
+    if (typeof unsafeHtml !== 'string') {
+      unsafeHtml = String(unsafeHtml)
+    }
+
+    if (unsafeHtml.length === 0) {
+      return unsafeHtml
+    }
+
+    var createdDocument
+    if (typeof NativeDOMParser === 'function') {
+      createdDocument = new NativeDOMParser().parseFromString(unsafeHtml, 'text/html')
+    } else if (document.implementation && typeof document.implementation.createHTMLDocument === 'function') {
+      createdDocument = document.implementation.createHTMLDocument('sanitization')
+      createdDocument.body.innerHTML = unsafeHtml
+    } else {
+      return ''
+    }
+
+    if (!createdDocument || !createdDocument.body) {
+      return ''
+    }
+
+    var whitelistKeys = Object.keys(DefaultWhitelist)
+    var elements = [].slice.call(createdDocument.body.querySelectorAll('*'))
+
+    for (var i = 0, len = elements.length; i < len; i++) {
+      var el = elements[i]
+      var elName = getNodeName(el)
+
+      if ($.inArray(elName, whitelistKeys) === -1) {
+        var parent = getParentNode(el)
+        if (parent) {
+          nativeRemoveChild.call(parent, el)
+        }
+
+        continue
+      }
+
+      var attributeList = [].slice.call(getAttributes(el))
+      var ownGlobalAttrs = Object.prototype.hasOwnProperty.call(DefaultWhitelist, '*') && DefaultWhitelist['*'] ? DefaultWhitelist['*'] : []
+      var ownElementAttrs = Object.prototype.hasOwnProperty.call(DefaultWhitelist, elName) && DefaultWhitelist[elName] ? DefaultWhitelist[elName] : []
+      var whitelistedAttributes = [].concat(ownGlobalAttrs, ownElementAttrs)
+
+      for (var j = 0, len2 = attributeList.length; j < len2; j++) {
+        if (!allowedAttribute(attributeList[j], whitelistedAttributes)) {
+          nativeRemoveAttribute.call(el, getAttrName(attributeList[j]))
+        }
+      }
+    }
+
+    return createdDocument.body.innerHTML
+  }
+
   // BUTTON PUBLIC CLASS DEFINITION
   // ==============================
 
@@ -177,7 +341,7 @@ if (typeof jQuery === 'undefined') {
     this.isLoading = false
   }
 
-  Button.VERSION  = '3.4.3'
+  Button.VERSION  = '3.4.4'
 
   Button.DEFAULTS = {
     loadingText: 'loading...'
@@ -195,7 +359,11 @@ if (typeof jQuery === 'undefined') {
 
     // push to event loop to allow forms to submit
     setTimeout($.proxy(function () {
-      $el[val](data[state] == null ? this.options[state] : data[state])
+      var text = data[state] == null ? this.options[state] : data[state]
+      if (val === 'html') {
+        text = sanitizeHtml(text)
+      }
+      $el[val](text)
 
       if (state == 'loadingText') {
         this.isLoading = true
@@ -283,7 +451,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: carousel.js v3.4.3
+ * Bootstrap: carousel.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#carousel
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -314,7 +482,7 @@ if (typeof jQuery === 'undefined') {
       .on('mouseleave.bs.carousel', $.proxy(this.cycle, this))
   }
 
-  Carousel.VERSION  = '3.4.3'
+  Carousel.VERSION  = '3.4.4'
 
   Carousel.TRANSITION_DURATION = 600
 
@@ -459,16 +627,18 @@ if (typeof jQuery === 'undefined') {
   // CAROUSEL PLUGIN DEFINITION
   // ==========================
 
+  var ALLOWED_ACTIONS = ['next', 'prev', 'pause', 'cycle']
+
   function Plugin(option) {
     return this.each(function () {
-      var $this   = $(this)
-      var data    = $this.data('bs.carousel')
+      var $this = $(this)
+      var data = $this.data('bs.carousel')
       var options = $.extend({}, Carousel.DEFAULTS, $this.data(), typeof option == 'object' && option)
-      var action  = typeof option == 'string' ? option : options.slide
+      var action = typeof option == 'string' ? option : options.slide
 
       if (!data) $this.data('bs.carousel', (data = new Carousel(this, options)))
       if (typeof option == 'number') data.to(option)
-      else if (action) data[action]()
+      else if (action && $.inArray(action, ALLOWED_ACTIONS) !== -1) data[action]()
       else if (options.interval) data.pause().cycle()
     })
   }
@@ -527,7 +697,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: collapse.js v3.4.3
+ * Bootstrap: collapse.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#collapse
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -545,8 +715,10 @@ if (typeof jQuery === 'undefined') {
   var Collapse = function (element, options) {
     this.$element      = $(element)
     this.options       = $.extend({}, Collapse.DEFAULTS, options)
-    this.$trigger      = $('[data-toggle="collapse"][href="#' + element.id + '"],' +
-                           '[data-toggle="collapse"][data-target="#' + element.id + '"]')
+    this.$trigger = $('[data-toggle="collapse"]').filter(function () {
+      var $trigger = $(this)
+      return $trigger.attr('href') === '#' + element.id || $trigger.attr('data-target') === '#' + element.id
+    })
     this.transitioning = null
 
     if (this.options.parent) {
@@ -558,7 +730,7 @@ if (typeof jQuery === 'undefined') {
     if (this.options.toggle) this.toggle()
   }
 
-  Collapse.VERSION  = '3.4.3'
+  Collapse.VERSION  = '3.4.4'
 
   Collapse.TRANSITION_DURATION = 350
 
@@ -665,13 +837,20 @@ if (typeof jQuery === 'undefined') {
   }
 
   Collapse.prototype.getParent = function () {
-    return $(document).find(this.options.parent)
-      .find('[data-toggle="collapse"][data-parent="' + this.options.parent + '"]')
+    var parent = this.options.parent
+    var $parent = $(document).find(parent)
+
+    $parent
+      .find('[data-toggle="collapse"]')
+      .filter(function () {
+        return $(this).attr('data-parent') === parent
+      })
       .each($.proxy(function (i, element) {
         var $element = $(element)
         this.addAriaAndCollapsedClass(getTargetFromTrigger($element), $element)
       }, this))
-      .end()
+
+    return $parent
   }
 
   Collapse.prototype.addAriaAndCollapsedClass = function ($element, $trigger) {
@@ -684,7 +863,6 @@ if (typeof jQuery === 'undefined') {
   }
 
   function getTargetFromTrigger($trigger) {
-    var href
     var target = $trigger.attr('data-target') || $trigger.attr('href')
 
     return $(document).find(target)
@@ -739,7 +917,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: dropdown.js v3.4.3
+ * Bootstrap: dropdown.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#dropdowns
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -759,16 +937,21 @@ if (typeof jQuery === 'undefined') {
     $(element).on('click.bs.dropdown', this.toggle)
   }
 
-  Dropdown.VERSION = '3.4.3'
+  Dropdown.VERSION = '3.4.4'
 
   function getParent($this) {
     var selector = $this.attr('data-target')
 
     if (!selector) {
       selector = $this.attr('href')
+      if (selector && /#[A-Za-z]/.test(selector)) {
+        selector = selector.slice(selector.indexOf('#'))
+      } else {
+        selector = null
+      }
     }
 
-    var $parent = selector !== '#' ? $(document).find(selector) : null
+    var $parent = selector && selector !== '#' ? $(document).find(selector) : null
 
     return $parent && $parent.length ? $parent : $this.parent()
   }
@@ -904,7 +1087,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: modal.js v3.4.3
+ * Bootstrap: modal.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#modals
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -918,6 +1101,25 @@ if (typeof jQuery === 'undefined') {
   // MODAL CLASS DEFINITION
   // ======================
 
+  function isSameOriginUrl(url) {
+    if (typeof url !== 'string') {
+      return false
+    }
+
+    var remoteUrl = url.replace(/^\s+/, '').split(/\s+/)[0]
+    if (!remoteUrl) {
+      return false
+    }
+
+    try {
+      var parsed = new window.URL(remoteUrl, window.location.href)
+      return parsed.origin === window.location.origin &&
+        (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+    } catch (err) {
+      return false
+    }
+  }
+
   var Modal = function (element, options) {
     this.options = options
     this.$body = $(document.body)
@@ -930,7 +1132,7 @@ if (typeof jQuery === 'undefined') {
     this.ignoreBackdropClick = false
     this.fixedContent = '.navbar-fixed-top, .navbar-fixed-bottom'
 
-    if (this.options.remote) {
+    if (this.options.remote && isSameOriginUrl(this.options.remote)) {
       this.$element
         .find('.modal-content')
         .load(this.options.remote, $.proxy(function () {
@@ -939,7 +1141,7 @@ if (typeof jQuery === 'undefined') {
     }
   }
 
-  Modal.VERSION = '3.4.3'
+  Modal.VERSION = '3.4.4'
 
   Modal.TRANSITION_DURATION = 300
   Modal.BACKDROP_TRANSITION_DURATION = 150
@@ -1259,7 +1461,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: tooltip.js v3.4.3
+ * Bootstrap: tooltip.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#tooltip
  * Inspired by the original jQuery.tipsy by Jason Frame
  * ========================================================================
@@ -1324,7 +1526,7 @@ if (typeof jQuery === 'undefined') {
    *
    * Shoutout to Angular 7 https://github.com/angular/angular/blob/7.2.4/packages/core/src/sanitization/url_sanitizer.ts
    */
-  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/gi
+  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/i
 
   /**
    * A pattern that matches safe data URLs. Only matches image, video and audio types.
@@ -1333,12 +1535,45 @@ if (typeof jQuery === 'undefined') {
    */
   var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+/]+=*$/i
 
+  var NativeDOMParser = window.DOMParser
+  var nodeNameDescriptor = Object.getOwnPropertyDescriptor && window.Node && Object.getOwnPropertyDescriptor(window.Node.prototype, 'nodeName')
+  var parentNodeDescriptor = Object.getOwnPropertyDescriptor && window.Node && Object.getOwnPropertyDescriptor(window.Node.prototype, 'parentNode')
+  var attributesDescriptor = Object.getOwnPropertyDescriptor && window.Element && Object.getOwnPropertyDescriptor(window.Element.prototype, 'attributes')
+  var attrNameDescriptor = Object.getOwnPropertyDescriptor && window.Attr && Object.getOwnPropertyDescriptor(window.Attr.prototype, 'name')
+  var attrValueDescriptor = Object.getOwnPropertyDescriptor && window.Attr && Object.getOwnPropertyDescriptor(window.Attr.prototype, 'value')
+  var nativeRemoveChild = window.Node && window.Node.prototype.removeChild
+  var nativeRemoveAttribute = window.Element && window.Element.prototype.removeAttribute
+
+  function getNodeName(el) {
+    var name = nodeNameDescriptor && nodeNameDescriptor.get ? nodeNameDescriptor.get.call(el) : el.nodeName
+    return String(name).toLowerCase()
+  }
+
+  function getParentNode(el) {
+    return parentNodeDescriptor && parentNodeDescriptor.get ? parentNodeDescriptor.get.call(el) : el.parentNode
+  }
+
+  function getAttributes(el) {
+    return attributesDescriptor && attributesDescriptor.get ? attributesDescriptor.get.call(el) : el.attributes
+  }
+
+  function getAttrName(attr) {
+    var name = attrNameDescriptor && attrNameDescriptor.get ? attrNameDescriptor.get.call(attr) : attr.nodeName
+    return String(name).toLowerCase()
+  }
+
+  function getAttrValue(attr) {
+    var value = attrValueDescriptor && attrValueDescriptor.get ? attrValueDescriptor.get.call(attr) : attr.nodeValue
+    return value == null ? '' : String(value)
+  }
+
   function allowedAttribute(attr, allowedAttributeList) {
-    var attrName = attr.nodeName.toLowerCase()
+    var attrName = getAttrName(attr)
 
     if ($.inArray(attrName, allowedAttributeList) !== -1) {
       if ($.inArray(attrName, uriAttrs) !== -1) {
-        return Boolean(attr.nodeValue.match(SAFE_URL_PATTERN) || attr.nodeValue.match(DATA_URL_PATTERN))
+        var attrValue = getAttrValue(attr)
+        return Boolean(attrValue.match(SAFE_URL_PATTERN) || attrValue.match(DATA_URL_PATTERN))
       }
 
       return true
@@ -1359,6 +1594,14 @@ if (typeof jQuery === 'undefined') {
   }
 
   function sanitizeHtml(unsafeHtml, whiteList, sanitizeFn) {
+    if (unsafeHtml == null) {
+      return ''
+    }
+
+    if (typeof unsafeHtml !== 'string') {
+      unsafeHtml = String(unsafeHtml)
+    }
+
     if (unsafeHtml.length === 0) {
       return unsafeHtml
     }
@@ -1367,28 +1610,44 @@ if (typeof jQuery === 'undefined') {
       return sanitizeFn(unsafeHtml)
     }
 
-    var createdDocument = document.implementation.createHTMLDocument('sanitization')
-    createdDocument.body.innerHTML = unsafeHtml
+    var createdDocument
+    if (typeof NativeDOMParser === 'function') {
+      createdDocument = new NativeDOMParser().parseFromString(unsafeHtml, 'text/html')
+    } else if (document.implementation && typeof document.implementation.createHTMLDocument === 'function') {
+      createdDocument = document.implementation.createHTMLDocument('sanitization')
+      createdDocument.body.innerHTML = unsafeHtml
+    } else {
+      return ''
+    }
 
-    var whitelistKeys = $.map(whiteList, function (el, i) { return i })
-    var elements = $(createdDocument.body).find('*')
+    if (!createdDocument || !createdDocument.body) {
+      return ''
+    }
+
+    var whitelistKeys = Object.keys(whiteList)
+    var elements = [].slice.call(createdDocument.body.querySelectorAll('*'))
 
     for (var i = 0, len = elements.length; i < len; i++) {
       var el = elements[i]
-      var elName = el.nodeName.toLowerCase()
+      var elName = getNodeName(el)
 
       if ($.inArray(elName, whitelistKeys) === -1) {
-        el.parentNode.removeChild(el)
+        var parent = getParentNode(el)
+        if (parent) {
+          nativeRemoveChild.call(parent, el)
+        }
 
         continue
       }
 
-      var attributeList = $.map(el.attributes, function (el) { return el })
-      var whitelistedAttributes = [].concat(whiteList['*'] || [], whiteList[elName] || [])
+      var attributeList = [].slice.call(getAttributes(el))
+      var ownGlobalAttrs = Object.prototype.hasOwnProperty.call(whiteList, '*') && whiteList['*'] ? whiteList['*'] : []
+      var ownElementAttrs = Object.prototype.hasOwnProperty.call(whiteList, elName) && whiteList[elName] ? whiteList[elName] : []
+      var whitelistedAttributes = [].concat(ownGlobalAttrs, ownElementAttrs)
 
       for (var j = 0, len2 = attributeList.length; j < len2; j++) {
         if (!allowedAttribute(attributeList[j], whitelistedAttributes)) {
-          el.removeAttribute(attributeList[j].nodeName)
+          nativeRemoveAttribute.call(el, getAttrName(attributeList[j]))
         }
       }
     }
@@ -1411,7 +1670,7 @@ if (typeof jQuery === 'undefined') {
     this.init('tooltip', element, options)
   }
 
-  Tooltip.VERSION  = '3.4.3'
+  Tooltip.VERSION  = '3.4.4'
 
   Tooltip.TRANSITION_DURATION = 150
 
@@ -1924,7 +2183,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: popover.js v3.4.3
+ * Bootstrap: popover.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#popovers
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -1944,7 +2203,7 @@ if (typeof jQuery === 'undefined') {
 
   if (!$.fn.tooltip) throw new Error('Popover requires tooltip.js')
 
-  Popover.VERSION  = '3.4.3'
+  Popover.VERSION  = '3.4.4'
 
   Popover.DEFAULTS = $.extend({}, $.fn.tooltip.Constructor.DEFAULTS, {
     placement: 'right',
@@ -1971,19 +2230,19 @@ if (typeof jQuery === 'undefined') {
     var content = this.getContent()
 
     if (this.options.html) {
-      var typeContent = typeof content
+      var isDomOrJquery = (content instanceof $) || (window.Node && content instanceof window.Node)
 
       if (this.options.sanitize) {
         title = this.sanitizeHtml(title)
 
-        if (typeContent === 'string') {
+        if (!isDomOrJquery) {
           content = this.sanitizeHtml(content)
         }
       }
 
       $tip.find('.popover-title').html(title)
       $tip.find('.popover-content').children().detach().end()[
-        typeContent === 'string' ? 'html' : 'append'
+        isDomOrJquery ? 'append' : 'html'
       ](content)
     } else {
       $tip.find('.popover-title').text(title)
@@ -2044,7 +2303,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: scrollspy.js v3.4.3
+ * Bootstrap: scrollspy.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#scrollspy
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -2073,7 +2332,7 @@ if (typeof jQuery === 'undefined') {
     this.process()
   }
 
-  ScrollSpy.VERSION  = '3.4.3'
+  ScrollSpy.VERSION  = '3.4.4'
 
   ScrollSpy.DEFAULTS = {
     offset: 10
@@ -2100,9 +2359,9 @@ if (typeof jQuery === 'undefined') {
     this.$body
       .find(this.selector)
       .map(function () {
-        var $el   = $(this)
-        var href  = $el.data('target') || $el.attr('href')
-        var $href = /^#./.test(href) && $(href)
+        var $el = $(this)
+        var href = $el.data('target') || $el.attr('href')
+        var $href = /^#./.test(href) && $(document).find(href)
 
         return ($href
           && $href.length
@@ -2151,25 +2410,25 @@ if (typeof jQuery === 'undefined') {
 
     this.clear()
 
-    var selector = this.selector +
-      '[data-target="' + target + '"],' +
-      this.selector + '[href="' + target + '"]'
-
-    var active = $(selector)
+    var $active = $(document).find(this.selector)
+      .filter(function () {
+        var $el = $(this)
+        return $el.attr('data-target') === target || $el.data('target') === target || $el.attr('href') === target
+      })
       .parents('li')
       .addClass('active')
 
-    if (active.parent('.dropdown-menu').length) {
-      active = active
+    if ($active.parent('.dropdown-menu').length) {
+      $active = $active
         .closest('li.dropdown')
         .addClass('active')
     }
 
-    active.trigger('activate.bs.scrollspy')
+    $active.trigger('activate.bs.scrollspy')
   }
 
   ScrollSpy.prototype.clear = function () {
-    $(this.selector)
+    $(document).find(this.selector)
       .parentsUntil(this.options.target, '.active')
       .removeClass('active')
   }
@@ -2217,7 +2476,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: tab.js v3.4.3
+ * Bootstrap: tab.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#tabs
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -2237,7 +2496,7 @@ if (typeof jQuery === 'undefined') {
     // jscs:enable requireDollarBeforejQueryAssignment
   }
 
-  Tab.VERSION = '3.4.3'
+  Tab.VERSION = '3.4.4'
 
   Tab.TRANSITION_DURATION = 150
 
@@ -2372,7 +2631,7 @@ if (typeof jQuery === 'undefined') {
 }(jQuery);
 
 /* ========================================================================
- * Bootstrap: affix.js v3.4.3
+ * Bootstrap: affix.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#affix
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -2403,7 +2662,7 @@ if (typeof jQuery === 'undefined') {
     this.checkPosition()
   }
 
-  Affix.VERSION  = '3.4.3'
+  Affix.VERSION  = '3.4.4'
 
   Affix.RESET    = 'affix affix-top affix-bottom'
 
