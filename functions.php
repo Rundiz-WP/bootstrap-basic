@@ -15,6 +15,16 @@ if (!isset($content_width)) {
 
 
 /**
+ * PSR-4 autoloader.
+ */
+require_once get_template_directory() . '/inc/Autoloader.php';
+$BootstrapBasicAutoloader = new \BootstrapBasic\Autoloader();
+$BootstrapBasicAutoloader->addNamespace('BootstrapBasic', get_template_directory() . '/inc');
+$BootstrapBasicAutoloader->register();
+unset($BootstrapBasicAutoloader);
+
+
+/**
  * The Bootstrap Basic main class.
  */
 require_once get_template_directory() . '/inc/BootstrapBasic.php';
@@ -226,6 +236,10 @@ if (is_admin()) {
     $bootstrap_basic_adminhelp = new BootstrapBasicAdminHelp();
     add_action('admin_menu', [$bootstrap_basic_adminhelp, 'themeHelpMenu']);
     unset($bootstrap_basic_adminhelp);
+
+    $BootstrapBasicModernBootstrapAlert = new \BootstrapBasic\Admin\Appearance\Theme\ModernBootstrapAlert();
+    $BootstrapBasicModernBootstrapAlert->registerHooks();
+    unset($BootstrapBasicModernBootstrapAlert);
 }
 
 

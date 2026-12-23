@@ -13,7 +13,7 @@
     <exclude-pattern>/assets/fontawesome/</exclude-pattern>
     <exclude-pattern>/assets/img/</exclude-pattern>
     <exclude-pattern>/assets/js/bootstrap\..*</exclude-pattern>
-    <exclude-pattern>/gulpfile.js/</exclude-pattern>
+    <exclude-pattern>/assets/vendor/</exclude-pattern>
     <exclude-pattern>/tests/</exclude-pattern>
     <exclude-pattern>/node_modules/</exclude-pattern>
     <exclude-pattern>/vendor/</exclude-pattern>
