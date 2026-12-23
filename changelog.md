@@ -1,6 +1,17 @@
 # Theme change log.
 Started since v1.1
 
+### v1.3.10
+2026-12-23
+
+* Add PSR-4 autoloader (`BootstrapBasic\Autoloader`) and organize theme classes with PHP namespaces under `inc/Controllers/`, `inc/Libraries/`, and `inc/Widgets/`. Keep backward-compatible class alias and deprecated shim for `BootstrapBasicMyWalkerNavMenu`.
+* Add dismissible alert on Appearance > Themes page suggesting modern Bootstrap 3 when filter `bootstrap_basic_use_modern_bootstrap` is not `true`.
+* Update modern Bootstrap 3 to v3.4.4 with security patches.
+* Move `modernizr.min.js` into `assets/vendor/modernizr/` folder.
+* Remove remaining Internet Explorer support (`header.php`, `assets/css/main.css`).
+* Delete unused `npm.js` files.
+* Update tested up to WordPress 7.2 and PHP 8.6.
+
 ### v1.3.9
 2026-04-08
 
