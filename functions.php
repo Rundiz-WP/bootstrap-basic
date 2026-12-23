@@ -195,7 +195,7 @@ if (!function_exists('bootstrapBasicEnqueueScripts')) {
         }
 
         // js that is useful for development.
-        wp_enqueue_script('modernizr-script', get_template_directory_uri() . '/assets/js/vendor/modernizr.min.js', [], '3.6.0-20190314', true);
+        wp_enqueue_script('modernizr-script', get_template_directory_uri() . '/assets/vendor/modernizr/modernizr.min.js', [], '3.6.0-20190314', true);
         
         if (is_singular() && get_option('thread_comments')) {
             wp_enqueue_script('comment-reply');
