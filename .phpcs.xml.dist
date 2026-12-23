@@ -76,14 +76,13 @@
         <exclude name="Squiz.WhiteSpace.SuperfluousWhitespace.EndLine"></exclude>
         <exclude name="Universal.Arrays.DisallowShortArraySyntax.Found"></exclude>
         <exclude name="Universal.ControlStructures.DisallowLonelyIf.Found"></exclude>
-        <exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames.require_onceFound"></exclude>
         <exclude name="Universal.WhiteSpace.CommaSpacing.NoSpaceAfter"></exclude>
         <exclude name="WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound"></exclude>
         <exclude name="WordPress.Arrays.ArrayKeySpacingRestrictions.NoSpacesAroundArrayKeys"></exclude>
         <exclude name="WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned"></exclude>
         <exclude name="WordPress.Files.FileName.InvalidClassFileName"></exclude>
         <exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"></exclude>
-        <exclude name="WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid"></exclude><!-- it is already has prefixed. no need snake_case. -->
+        <exclude name="WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid"></exclude>
         <exclude name="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid"></exclude>
         <exclude name="WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase"></exclude>
         <exclude name="WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase"></exclude>
