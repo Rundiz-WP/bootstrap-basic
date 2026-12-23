@@ -1,0 +1,141 @@
+{
+    "moduleName": "Bootstrap Basic",
+    "wpDev": true,
+    "build": {
+        "clean": {
+            "destinations": [
+            ]
+        },
+        "copy": {
+            "copyTasks": [
+            ],
+            "copyWP": [
+                {
+                    "patterns": "assets/**",
+                    "destination": "assets"
+                },
+                {
+                    "patterns": "inc/**",
+                    "destination": "inc"
+                },
+                {
+                    "patterns": "languages/**",
+                    "destination": "languages"
+                },
+                {
+                    "patterns": "LICENSE",
+                    "destination": "."
+                },
+                {
+                    "patterns": "*.css",
+                    "destination": "."
+                },
+                {
+                    "patterns": "*.html",
+                    "destination": "."
+                },
+                {
+                    "patterns": "*.md",
+                    "destination": "."
+                },
+                {
+                    "patterns": "*.php",
+                    "destination": "."
+                },
+                {
+                    "patterns": "*.png",
+                    "destination": "."
+                },
+                {
+                    "patterns": "*.txt",
+                    "destination": "."
+                }
+            ]
+        }
+    },
+    "watch": {
+        "watcher": [
+            {
+                "patterns": "assets/**",
+                "destination": "assets"
+            },
+            {
+                "patterns": "inc/**",
+                "destination": "inc"
+            },
+            {
+                "patterns": "languages/**",
+                "destination": "languages"
+            },
+            {
+                "patterns": "*.css",
+                    "destination": "."
+            },
+            {
+                "patterns": "*.html",
+                "destination": "."
+            },
+            {
+                "patterns": "*.php",
+                "destination": "."
+            },
+            {
+                "patterns": "*.png",
+                "destination": "."
+            },
+            {
+                "patterns": "*.txt",
+                "destination": "."
+            }
+        ]
+    },
+    "writeVersions": [
+    ],
+    "pack": {
+        "versionHeaderFile": "readme.txt",
+        "versionPattern": "Stable tag(\\s?)(:?)(\\s?)(?<version>([\\d\\.]+)([-+\\.0-9a-z]*))",
+        "packPatterns": {
+            "dev": {
+                "patterns": [
+                    "**"
+                ],
+                "options": {
+                    "ignore": [
+                        ".backup",
+                        ".dev-notes",
+                        ".dist",
+                        ".git",
+                        ".img-src",
+                        "node_modules"
+                    ]
+                }
+            },
+            "prod": {
+                "patterns": [
+                    "**"
+                ],
+                "options": {
+                    "ignore": [
+                        ".*",
+                        ".backup",
+                        ".dev-notes",
+                        ".dist",
+                        ".git",
+                        ".github",
+                        ".img-src",
+                        ".phpdoc",
+                        ".phpunit*",
+                        ".vscode",
+                        "node_modules",
+                        "node_tasks",
+                        "package*.json"
+                    ]
+                }
+            }
+        },
+        "zipFilePrefix": "$folderName$",
+        "zipOptions": {
+            "zipPrefix": "$folderName$"
+        }
+    }
+}
