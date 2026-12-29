@@ -1,6 +1,11 @@
 # Theme change log.
 Started since v1.1
 
+### v1.3.11
+2026-12-29
+
+* Fix error class "BootstrapBasic" not found.
+
 ### v1.3.10
 2026-12-23
 
