@@ -52,7 +52,7 @@ if (!class_exists('\\BootstrapBasic\\Controllers\\Hooks\\BootstrapBasicWp5', fal
         public function enqueueBlockEditorAssets()
         {
             if (!wp_script_is('bootstrap-style', 'registered')) {
-                $BootstrapBasic = new \BootstrapBasic();
+                $BootstrapBasic = new \BootstrapBasic\BootstrapBasic();
                 $BootstrapBasic->registerBootstrapAssets();
             }
 
